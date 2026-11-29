@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: employee-app-service
+  namespace: devops-capstone
+  labels:
+    app: employee-app
+    tier: frontend
+spec:
+  type: NodePort
+  ports:
+    - port: 3000
+      targetPort: 3000
+      nodePort: 30080
+      protocol: TCP
+      name: http
+  selector:
+    app: employee-app
