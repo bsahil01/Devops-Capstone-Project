@@ -1,0 +1,58 @@
+services:
+  # ----------------------------------------------------------------------------
+  # Elasticsearch: Central Log Store
+  # ----------------------------------------------------------------------------
+  elasticsearch:
+    image: docker.elastic.co/elasticsearch/elasticsearch:7.17.18
+    container_name: devops-elasticsearch
+    restart: unless-stopped
+    environment:
+      - discovery.type=single-node
+      - "ES_JAVA_OPTS=-Xms512m -Xmx512m"
+      - xpack.security.enabled=false
+    ports:
+      - "9200:9200"
+    volumes:
+      - es_data:/usr/share/elasticsearch/data
+    networks:
+      - logging-network
+
+  # ----------------------------------------------------------------------------
+  # Kibana: Log Visualization Dashboard
+  # ----------------------------------------------------------------------------
+  kibana:
+    image: docker.elastic.co/kibana/kibana:7.17.18
+    container_name: devops-kibana
+    restart: unless-stopped
+    ports:
+      - "5601:5601"
+    environment:
+      - ELASTICSEARCH_HOSTS=http://elasticsearch:9200
+    depends_on:
+      - elasticsearch
+    networks:
+      - logging-network
+
+  # ----------------------------------------------------------------------------
+  # Fluentd: Log Collector & Forwarder
+  # ----------------------------------------------------------------------------
+  fluentd:
+    image: fluent/fluentd:v1.16-debian-1
+    container_name: devops-fluentd
+    restart: unless-stopped
+    ports:
+      - "24224:24224"
+      - "24224:24224/udp"
+    volumes:
+      - ./fluentd/fluent.conf:/fluentd/etc/fluent.conf:ro
+    depends_on:
+      - elasticsearch
+    networks:
+      - logging-network
+
+volumes:
+  es_data:
+
+networks:
+  logging-network:
+    driver: bridge

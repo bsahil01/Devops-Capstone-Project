@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: employee-app-green
+  namespace: devops-capstone
+  labels:
+    app: employee-app
+    color: green
+    version: "2.0.0"
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: employee-app
+      color: green
+  template:
+    metadata:
+      labels:
+        app: employee-app
+        color: green
+        version: "2.0.0"
+    spec:
+      containers:
+        - name: employee-app
+          image: employee-management-app:latest
+          ports:
+            - containerPort: 3000
+          envFrom:
+            - configMapRef:
+                name: app-config
+          env:
+            - name: APP_COLOR
+              value: "green"
+            - name: APP_VERSION
+              value: "2.0.0"
+          livenessProbe:
+            httpGet:
+              path: /api/health
+              port: 3000
+            initialDelaySeconds: 10
+            periodSeconds: 5

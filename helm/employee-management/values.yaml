@@ -1,0 +1,39 @@
+# Default values for employee-management chart
+
+replicaCount: 2
+
+image:
+  repository: employee-management-app
+  pullPolicy: IfNotPresent
+  tag: "latest"
+
+service:
+  type: NodePort
+  port: 3000
+  nodePort: 30080
+
+ingress:
+  enabled: true
+  className: "nginx"
+  host: "employee.local"
+
+resources:
+  limits:
+    cpu: 500m
+    memory: 512Mi
+  requests:
+    cpu: 100m
+    memory: 128Mi
+
+autoscaling:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 10
+  targetCPUUtilizationPercentage: 70
+
+database:
+  host: "postgres-service"
+  port: 5432
+  name: "employeedb"
+  user: "devops"
+  password: "devopspassword123!"

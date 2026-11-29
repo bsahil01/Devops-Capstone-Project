@@ -1,0 +1,11 @@
+apiVersion: v2
+name: employee-management
+description: Helm chart for Employee Management System - DevOps Capstone
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+keywords:
+  - devops
+  - capstone
+  - kubernetes
+  - nodejs

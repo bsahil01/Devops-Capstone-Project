@@ -1,0 +1,8 @@
+environment   = "production"
+aws_region    = "us-east-1"
+project_name  = "employee-management"
+instance_type = "t3.medium"
+node_count    = 2
+db_name       = "employeedb"
+db_username   = "devops"
+db_password   = "SuperSecretDevOpsPass2026!"

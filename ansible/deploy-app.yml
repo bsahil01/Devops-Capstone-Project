@@ -1,0 +1,40 @@
+---
+- name: Phase 5 - Application Deployment
+  hosts: webservers
+  become: yes
+  vars:
+    app_image: "employee-management-app:latest"
+    app_port: 3000
+    app_name: "employee-management-app"
+
+  tasks:
+    - name: Ensure application directory exists
+      file:
+        path: /opt/employee-app
+        state: directory
+        mode: '0755'
+
+    - name: Copy docker-compose file to target host
+      copy:
+        src: ../docker-compose.yml
+        dest: /opt/employee-app/docker-compose.yml
+        mode: '0644'
+
+    - name: Pull and run application containers via Docker Compose
+      command: docker compose up -d
+      args:
+        chdir: /opt/employee-app
+
+    - name: Wait for application to be healthy
+      uri:
+        url: "http://localhost:{{ app_port }}/api/health"
+        status_code: 200
+        return_content: yes
+      register: health_result
+      until: health_result.status == 200
+      retries: 10
+      delay: 5
+
+    - name: Print deployment status
+      debug:
+        msg: "Application deployed successfully! Status response: {{ health_result.json.status }}"
