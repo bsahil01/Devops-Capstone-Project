@@ -1,0 +1,6 @@
+---
+# Master Playbook orchestrating all tasks
+- import_playbook: install-docker.yml
+- import_playbook: install-k8s.yml
+- import_playbook: config-management.yml
+- import_playbook: deploy-app.yml

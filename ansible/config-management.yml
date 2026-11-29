@@ -1,0 +1,53 @@
+---
+- name: Phase 5 - Configuration Management
+  hosts: webservers
+  become: yes
+  vars:
+    app_env: production
+    jwt_secret: "supersecretdevopscapstonekey_change_in_production"
+
+  tasks:
+    - name: Create app system group
+      group:
+        name: appgroup
+        state: present
+
+    - name: Create dedicated unprivileged service user
+      user:
+        name: appuser
+        group: appgroup
+        shell: /bin/false
+        create_home: no
+
+    - name: Configure environment file for application
+      copy:
+        dest: /opt/employee-app/.env
+        mode: '0600'
+        owner: root
+        group: appgroup
+        content: |
+          NODE_ENV={{ app_env }}
+          PORT=3000
+          DB_TYPE=postgres
+          DATABASE_URL=postgres://devops:devopspass@localhost:5432/employeedb
+          JWT_SECRET={{ jwt_secret }}
+
+    - name: Configure system security limits
+      pam_limits:
+        domain: '*'
+        limit_type: '-'
+        limit_item: nofile
+        value: 65535
+
+    - name: Ensure UFW firewall allows necessary ports
+      ufw:
+        rule: allow
+        port: "{{ item }}"
+        proto: tcp
+      loop:
+        - 22
+        - 80
+        - 443
+        - 3000
+        - 5432
+      when: ansible_os_family == "Debian"
