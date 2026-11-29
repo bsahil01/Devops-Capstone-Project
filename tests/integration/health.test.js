@@ -34,6 +34,15 @@ describe('Integration Tests: System Health & Status', () => {
     assert.ok(body.uptime >= 0);
   });
 
+  test('GET /metrics returns Prometheus formatted metrics', async () => {
+    const res = await fetch(`${baseUrl}/metrics`);
+    assert.strictEqual(res.status, 200);
+    const text = await res.text();
+    assert.ok(text.includes('process_uptime_seconds'));
+    assert.ok(text.includes('process_resident_memory_bytes'));
+    assert.ok(text.includes('app_up 1'));
+  });
+
   test('GET unknown route returns 404', async () => {
     const res = await fetch(`${baseUrl}/api/non-existent-route`);
     assert.strictEqual(res.status, 404);
