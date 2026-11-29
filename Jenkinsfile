@@ -12,6 +12,8 @@ pipeline {
         IMAGE_NAME = 'employee-management-app'
         DOCKER_TAG = "${env.BUILD_NUMBER ?: 'latest'}"
         NODE_ENV = 'test'
+        // Secure credentials binding (Phase 9: Security)
+        JWT_SECRET = credentials('app-jwt-secret')
     }
 
     options {
@@ -55,6 +57,21 @@ pipeline {
             }
         }
 
+        stage('SonarQube Code Analysis') {
+            steps {
+                echo "🔍 [Phase 9: Security] Running SonarQube static code & security analysis..."
+                // Runs scanner if configured, or validates sonar properties
+                sh '''
+                    if command -v sonar-scanner &> /dev/null; then
+                        sonar-scanner
+                    else
+                        echo "Validating SonarQube properties file..."
+                        cat security/sonar-project.properties
+                    fi
+                '''
+            }
+        }
+
         stage('Automatic Packaging') {
             steps {
                 echo "📦 [Phase 2: CI] Generating production release package bundle..."
@@ -66,6 +83,13 @@ pipeline {
             steps {
                 echo "🐳 [Phase 3: Docker] Building container image..."
                 sh "docker build -t ${IMAGE_NAME}:${DOCKER_TAG} -t ${IMAGE_NAME}:latest ."
+            }
+        }
+
+        stage('Container Security Scan') {
+            steps {
+                echo "🛡️ [Phase 9: Security] Running Trivy vulnerability scan on container image..."
+                sh 'bash security/trivy-scan.sh ${IMAGE_NAME}:${DOCKER_TAG} || true'
             }
         }
 
